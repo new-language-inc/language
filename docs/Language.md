@@ -17,7 +17,7 @@ compoundStatement ::= '{' { statement } '}'
 
 expressionStatement ::= expression ";"  
 
-ifStatement ::= "if" "(" expression ")" compoundStatement
+ifStatement ::= "if" "(" expression ")" compoundStatement { "elif" "(" expression ")" compoundStatement } [ "else" compoundStatement ]
 returnStatement ::= "return" expression ";"  
 declStatement ::= funcDecl  
             | varDecl  
@@ -25,12 +25,37 @@ declStatement ::= funcDecl
 funcDecl ::= "func" identifier "(" paramList ")" compoundStatement  
 varDecl ::= type identifier "=" value ";"
 
+expression ::= assignmentExpr
+            | binaryExpr
+            | callExpr
+            | numberExpr
+            | stringExpr
+            | boolExpr
+            | noneExpr
+            | pipeExpr
+
+assignmentExpr ::= identifier "=" value ";"  
+binaryExpr ::= expression operator expression  
+callExpr ::= identifier "(" paramList ")"  
+numberExpr ::= // TODO
+stringExpr ::= "\"" ? string content ? "\""  
+boolExpr ::= "true" | "false"  
+noneExpr ::= "none"  
+
+identifier ::= ? name ?  
+type ::= "int"  
+            | "float"
+            | "string"
+            | "bool"
+
+pipeExpr ::= expression "|>" expression  
+
 paramList ::= param { ", " param }  
 param ::= type identifier
 
-The syntax is roughly C-like.
+The syntax is somewhere between C and python with a few extras.
 
-'''Language
+```Language
 dynamic my_dynamic_var = "42";
 
 int my_int = 1;
@@ -46,7 +71,25 @@ func my_funct(int my_int, dynamic my_unknown) -> int {
     }
 }
 
-'''
+```
+
+### Pipe operator  
+
+The pipe ('|>') allows passing of the result of the expression on the left to the expression on the right.
+For example:
+
+```Language
+func my_addition_func(int integer, int another_int) -> int {
+    return integer + another_int;
+}
+int x
+x = (5 * 20) |> my_addition_func(integer = *pipe, another_int = 9)
+
+// x = 109
+```
+
+"*pipe" can be used to specify which argument is substituted for by the result on the left of the pipe operator.  
+"*" can be used in function calls, arguments, and potentially other places like an escape sequence to allow usage of keywords.
 
 ## Lexical structure
 
