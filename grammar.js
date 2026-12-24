@@ -50,10 +50,10 @@ module.exports = grammar({
     ),
 
     assignmentExpr: $ => seq($.identifier, '=', $.value, ';'),
-    binaryExpr: $ => prec.left(2, seq($.expression, $.operations, $.expression)),
+    binaryExpr: $ => prec.left(1, seq($.expression, $.operations, $.expression)),
     callExpr: $ => seq($.identifier, '(', $.argList, ')'),
-    intExpr: $ => seq(/\d+/),
-    floatExpr: $ => seq(/\d+\.\d*/),
+    intExpr: $ => /\d+/,
+    floatExpr: $ => /\d+\.\d*/,
     stringExpr: $ => seq('"', optional(/[^\"]*/), '"'),
     boolExpr: $ => choice('true', 'false'),
     noneExpr: $ => 'none',
@@ -62,7 +62,7 @@ module.exports = grammar({
     type: $ => choice('int', 'float', 'string', 'bool'),
 
     operations: $ => choice('+', '-', '+=', '-=', '/'),
-    pipeExpr: $ => prec.left(1, seq($.expression, '|>', $.expression)),
+    pipeExpr: $ => prec.left(2, seq($.expression, '|>', $.expression)),
 
     paramList: $ => seq($.param, repeat(seq(',', $.param))),
     param: $ => seq($.type, $.identifier),
