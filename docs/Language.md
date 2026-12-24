@@ -2,12 +2,14 @@
 
 This document is intended to capture the language specification once decisions are made.
 
-## Grammar draft (W3C EBNF)
+## Grammar draft (ISO EBNF)
 
-program ::= { statement }  
+program ::= { statement | comment }  
+
+comment ::= "//" ? comment content ?
+            | '"""' ? comment content ? '"""'
 
 statement ::= expressionStatement  
-            | declarationStatement  
             | compoundStatement  
             | ifStatement
             | returnStatement
@@ -22,13 +24,14 @@ returnStatement ::= "return" expression ";"
 declStatement ::= funcDecl  
             | varDecl  
 
-funcDecl ::= "func" identifier "(" paramList ")" compoundStatement  
+funcDecl ::= "func" identifier "(" paramList ")" "->" type compoundStatement  
 varDecl ::= type identifier "=" value ";"
 
 expression ::= assignmentExpr
             | binaryExpr
             | callExpr
-            | numberExpr
+            | intExpr
+            | floatExpr
             | stringExpr
             | boolExpr
             | noneExpr
@@ -36,8 +39,9 @@ expression ::= assignmentExpr
 
 assignmentExpr ::= identifier "=" value ";"  
 binaryExpr ::= expression operator expression  
-callExpr ::= identifier "(" paramList ")"  
-numberExpr ::= // TODO
+callExpr ::= identifier "(" argList ")"  
+intExpr ::=
+floatExpr ::=
 stringExpr ::= "\"" ? string content ? "\""  
 boolExpr ::= "true" | "false"  
 noneExpr ::= "none"  
@@ -46,17 +50,29 @@ identifier ::= ? name ?
 type ::= "int"  
             | "float"
             | "string"
-            | "bool"
+            | "bool"  
+
+operations ::= "+"
+            | "-"
+            | "+="
+            | "-="
+            | "/"
 
 pipeExpr ::= expression "|>" expression  
 
-paramList ::= param { ", " param }  
-param ::= type identifier
+paramList ::= param { "," param }  
+param ::= (type identifier)  
+
+argList ::= arg { "," arg }  
+arg ::= expression | (identifier "=" expression)
+
+paramKeyword ::= "pipe"  
 
 The syntax is somewhere between C and python with a few extras.
 
 ```Language
 dynamic my_dynamic_var = "42";
+// The language infers type and initialises a string.  
 
 int my_int = 1;
 
@@ -82,8 +98,8 @@ For example:
 func my_addition_func(int integer, int another_int) -> int {
     return integer + another_int;
 }
-int x
-x = (5 * 20) |> my_addition_func(integer = *pipe, another_int = 9)
+int x;
+x = (5 * 20) |> my_addition_func(integer = *pipe, another_int = 9);
 
 // x = 109
 ```
@@ -103,7 +119,7 @@ x = (5 * 20) |> my_addition_func(integer = *pipe, another_int = 9)
 ## Types and values
 
 Basic types are be:
-[string, int_32, float_32, bool, none]
+[string, int, float, bool, none]
 The language is strongly and hybridly typed.  
 This means:
 
