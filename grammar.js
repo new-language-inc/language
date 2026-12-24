@@ -8,7 +8,7 @@ module.exports = grammar({
 
     comment: $ => choice(
       seq('//', optional(/[^\n]*/)),
-      seq('"""', optional(/[^]*/), '"""'),
+      seq('"""', optional(/[^\n]*/), '"""'),
     ),
 
     statement: $ => choice(
@@ -50,7 +50,7 @@ module.exports = grammar({
     ),
 
     assignmentExpr: $ => seq($.identifier, '=', $.value, ';'),
-    binaryExpr: $ => seq($.expression, $.operations, $.expression),
+    binaryExpr: $ => prec.left(2, seq($.expression, $.operations, $.expression)),
     callExpr: $ => seq($.identifier, '(', $.argList, ')'),
     intExpr: $ => seq(/\d+/),
     floatExpr: $ => seq(/\d+\.\d*/),
@@ -62,7 +62,7 @@ module.exports = grammar({
     type: $ => choice('int', 'float', 'string', 'bool'),
 
     operations: $ => choice('+', '-', '+=', '-=', '/'),
-    pipeExpr: $ => seq($.expression, '|>', $.expression),
+    pipeExpr: $ => prec.left(1, seq($.expression, '|>', $.expression)),
 
     paramList: $ => seq($.param, repeat(seq(',', $.param))),
     param: $ => seq($.type, $.identifier),
