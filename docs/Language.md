@@ -2,79 +2,17 @@
 
 This document is intended to capture the language specification once decisions are made.
 
-## Grammar draft (ISO EBNF)
+## Grammar
 
-program ::= { statement | comment }  
-
-comment ::= "//" ? comment content ?
-            | '"""' ? comment content ? '"""'
-
-statement ::= expressionStatement  
-            | compoundStatement  
-            | ifStatement
-            | returnStatement
-            | declStatement
-
-compoundStatement ::= '{' { statement } '}'  
-
-expressionStatement ::= expression ";"  
-
-ifStatement ::= "if" "(" expression ")" compoundStatement { "elif" "(" expression ")" compoundStatement } [ "else" compoundStatement ]
-returnStatement ::= "return" expression ";"  
-declStatement ::= funcDecl  
-            | varDecl  
-
-funcDecl ::= "func" identifier "(" paramList ")" "->" type compoundStatement  
-varDecl ::= type identifier "=" value ";"
-
-expression ::= assignmentExpr
-            | binaryExpr
-            | callExpr
-            | intExpr
-            | floatExpr
-            | stringExpr
-            | boolExpr
-            | noneExpr
-            | pipeExpr
-
-assignmentExpr ::= identifier "=" value ";"  
-binaryExpr ::= expression operator expression  
-callExpr ::= identifier "(" argList ")"  
-intExpr ::=
-floatExpr ::=
-stringExpr ::= "\"" ? string content ? "\""  
-boolExpr ::= "true" | "false"  
-noneExpr ::= "none"  
-
-identifier ::= ? name ?  
-type ::= "int"  
-            | "float"
-            | "string"
-            | "bool"  
-
-operations ::= "+"
-            | "-"
-            | "+="
-            | "-="
-            | "/"
-
-pipeExpr ::= expression "|>" expression  
-
-paramList ::= param { "," param }  
-param ::= (type identifier)  
-
-argList ::= arg { "," arg }  
-arg ::= expression | (identifier "=" expression)
-
-paramKeyword ::= "pipe"  
+See grammar.js for a tree-sitter-compatible representation of the grammar.
 
 The syntax is somewhere between C and python with a few extras.
 
 ```Language
-dynamic my_dynamic_var = "42";
+my_dynamic_var: dynamic = "42";
 // The language infers type and initialises a string.  
 
-int my_int = 1;
+my_int: int = 5;
 
 my_int += my_dynamic_var;   // RuntimeError: cannot add a string to an integer.
 
@@ -98,7 +36,7 @@ For example:
 func my_addition_func(int integer, int another_int) -> int {
     return integer + another_int;
 }
-int x;
+x: int;
 x = (5 * 20) |> my_addition_func(integer = *pipe, another_int = 9);
 
 // x = 109
@@ -127,8 +65,8 @@ This means:
 - It will allow static typing but use dynamic as a fallback.  
 - Variables will be initialised as so:  
 '''
-dynamic my_var = ...
-int my_var = ...
+my_var: dynamic = ...
+my_var: int = ...
 '''
     This can formally be called inferred strong typing via a dynamic initialiser - it functions similar to TypeVar in python:
     when you write dynamic my_var, you tell the parser to replace 'dynamic' with whatever type it infers from the value.

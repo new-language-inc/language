@@ -1,14 +1,14 @@
 module.exports = grammar({
   name: 'language',
 
-  extras: $ => [/\s/],
+  extras: $ => [/\s/, $.comment],
 
   rules: {
-    program: $ => repeat(choice($.statement, $.comment)),
+    program: $ => repeat(choice($.statement)),
 
     comment: $ => choice(
-      seq('//', optional(/[^\n]*/)),
-      seq('"""', optional(/[^\n]*/), '"""'),
+      seq('//', optional(/[^\n]+/)),
+      seq('"""', optional(/[^"]+/), '"""'),
     ),
 
     statement: $ => choice(
@@ -17,28 +17,31 @@ module.exports = grammar({
       $.ifStatement,
       $.returnStatement,
       $.declStatement,
+      $.assignmentStatement,
     ),
 
     compoundStatement: $ => seq('{', repeat($.statement), '}'),
     expressionStatement: $ => seq($.expression, ';'),
 
     ifStatement: $ => seq(
-      'if', '(', $.expression, ')', $.compoundStatement,
-      repeat(seq('elif', '(', $.expression, ')', $.compoundStatement)),
+      'if', $.expression, $.compoundStatement,
+      repeat(seq('elif', $.expression, $.compoundStatement)),
       optional(seq('else', $.compoundStatement)),
     ),
 
     returnStatement: $ => seq('return', $.expression, ';'),
+    assignmentStatement: $ => seq($.identifier, $.assignmentOperator, $.expression, ';'),
+
     declStatement: $ => choice($.funcDecl, $.varDecl),
 
     funcDecl: $ => seq(
       'func', $.identifier, '(', $.paramList, ')', '->', $.type,
       $.compoundStatement,
     ),
-    varDecl: $ => seq($.type, $.identifier, '=', $.value, ';'),
+    varDecl: $ => seq($.identifier, ":", $.type, optional(seq('=', $.expression)), ';'),
 
     expression: $ => choice(
-      $.assignmentExpr,
+      $.unaryExpr,
       $.binaryExpr,
       $.callExpr,
       $.intExpr,
@@ -46,31 +49,29 @@ module.exports = grammar({
       $.stringExpr,
       $.boolExpr,
       $.noneExpr,
-      $.pipeExpr,
+      $.identifier,
     ),
 
-    assignmentExpr: $ => seq($.identifier, '=', $.value, ';'),
-    binaryExpr: $ => prec.left(1, seq($.expression, $.operations, $.expression)),
+    unaryExpr: $ => seq(choice('-', '!'), $.expression),
+    binaryExpr: $ => prec.left(1, seq($.expression, $.binaryOperator, $.expression)),
     callExpr: $ => seq($.identifier, '(', $.argList, ')'),
-    intExpr: $ => /\d+/,
-    floatExpr: $ => /\d+\.\d*/,
-    stringExpr: $ => seq('"', optional(/[^\"]*/), '"'),
+    intExpr: $ => seq(optional('-'), /\d+/),
+    floatExpr: $ => seq(optional('-'), /\d+\.\d+/),
+    stringExpr: $ => token(/"(?:[^"\\\r\n]|\\["\\nrt])*"/),
     boolExpr: $ => choice('true', 'false'),
     noneExpr: $ => 'none',
 
     identifier: $ => /[A-Za-z_][A-Za-z0-9_]*/,
-    type: $ => choice('int', 'float', 'string', 'bool'),
+    type: $ => choice('int', 'float', 'string', 'bool', 'none', 'dynamic'),
 
-    operations: $ => choice('+', '-', '+=', '-=', '/'),
-    pipeExpr: $ => prec.left(2, seq($.expression, '|>', $.expression)),
+    binaryOperator: $ => choice('+', '-', '*', '/', '==', '!=', '<', '<=', '>', '>=', '|>', 'and', 'or'),
+    assignmentOperator: $ => choice('=', '+=', '-=', '*=', '/='),
 
-    paramList: $ => seq($.param, repeat(seq(',', $.param))),
+    paramList: $ => optional(seq($.param, repeat(seq(',', $.param)))),
     param: $ => seq($.type, $.identifier),
-    argList: $ => seq($.arg, repeat(seq(',', $.arg))),
-    arg: $ => choice($.expression, seq($.identifier, '=', $.expression)),
+    argList: $ => optional(seq($.arg, repeat(seq(',', $.arg)))),
+    arg: $ => choice($.expression, seq($.identifier, '=', choice($.expression, seq('*', $.paramKeyword)))),
 
     paramKeyword: $ => 'pipe',
-
-    value: $ => /[A-Za-z0-9_.]*/
   },
 });
