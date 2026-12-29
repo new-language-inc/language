@@ -8,6 +8,9 @@ See grammar.js for a tree-sitter-compatible representation of the grammar.
 
 The syntax is somewhere between C and python with a few extras.
 
+Assignment is a statement, not expression. This makes it much easier to code, with minimal drawbacks.
+It does mean that chained assignment (e.g. a = b = c) is not possible, but I could not think of a situation where this would be an issue.
+
 ```Language
 my_dynamic_var: dynamic = "42";
 // The language infers type and initialises a string.  
@@ -16,7 +19,7 @@ my_int: int = 5;
 
 my_int += my_dynamic_var;   // RuntimeError: cannot add a string to an integer.
 
-func my_funct(int my_int, dynamic my_unknown) -> int {
+func my_funct(my_int: int, my_unknown: dynamic) -> int {
     if IsDigits(my_unknown) {
         return my_int + my_unknown;
     }
@@ -33,7 +36,7 @@ The pipe ('|>') allows passing of the result of the expression on the left to th
 For example:
 
 ```Language
-func my_addition_func(int integer, int another_int) -> int {
+func my_addition_func(integer: int, another_int: int) -> int {
     return integer + another_int;
 }
 x: int;

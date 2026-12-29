@@ -8,7 +8,7 @@ module.exports = grammar({
 
     comment: $ => choice(
       seq('//', optional(/[^\n]+/)),
-      seq('"""', optional(/[^"]+/), '"""'),
+      seq('"""', optional(/[^"]|\\["]+/), '"""'),
     ),
 
     statement: $ => choice(
@@ -68,7 +68,7 @@ module.exports = grammar({
     assignmentOperator: $ => choice('=', '+=', '-=', '*=', '/='),
 
     paramList: $ => optional(seq($.param, repeat(seq(',', $.param)))),
-    param: $ => seq($.type, $.identifier),
+    param: $ => seq($.identifier, ':', $.type),
     argList: $ => optional(seq($.arg, repeat(seq(',', $.arg)))),
     arg: $ => choice($.expression, seq($.identifier, '=', choice($.expression, seq('*', $.paramKeyword)))),
 
