@@ -52,8 +52,14 @@ module.exports = grammar({
       $.identifier,
     ),
 
-    unaryExpr: $ => seq(choice('-', '!'), $.expression),
-    binaryExpr: $ => prec.left(1, seq($.expression, $.binaryOperator, $.expression)),
+    unaryExpr: $ => prec(6, seq(choice('-', '!'), $.expression)),
+    binaryExpr: $ => choice(
+      prec.left(1, seq($.expression, choice('or', '|>'), $.expression)),
+      prec.left(2, seq($.expression, 'and', $.expression)),
+      prec.left(3, seq($.expression, choice('==', '!=', '<', '<=', '>', '>='), $.expression)),
+      prec.left(4, seq($.expression, choice('+', '-'), $.expression)),
+      prec.left(5, seq($.expression, choice('*', '/'), $.expression)),
+    ),
     callExpr: $ => seq($.identifier, '(', $.argList, ')'),
     intExpr: $ => seq(/\d+/),
     floatExpr: $ => seq(/\d+\.\d+/),
@@ -64,7 +70,6 @@ module.exports = grammar({
     identifier: $ => /[A-Za-z_][A-Za-z0-9_]*/,
     type: $ => choice('int', 'float', 'string', 'bool', 'none', 'dynamic'),
 
-    binaryOperator: $ => choice('+', '-', '*', '/', '==', '!=', '<', '<=', '>', '>=', '|>', 'and', 'or'),
     assignmentOperator: $ => choice('=', '+=', '-=', '*=', '/='),
 
     paramList: $ => optional(seq($.param, repeat(seq(',', $.param)))),
