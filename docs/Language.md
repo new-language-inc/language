@@ -11,6 +11,8 @@ The syntax is somewhere between C and python with a few extras.
 Assignment is a statement, not expression. This makes it much easier to code, with minimal drawbacks.
 It does mean that chained assignment (e.g. a = b = c) is not possible, but I could not think of a situation where this would be an issue.
 
+No trailing commas anywhere.
+
 ```Language
 my_dynamic_var: dynamic = "42";
 // The language infers type and initialises a string.  
