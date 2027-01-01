@@ -50,16 +50,17 @@ module.exports = grammar({
       $.boolExpr,
       $.noneExpr,
       $.identifier,
+      $.parensExpr
     ),
 
     unaryExpr: $ => prec(6, seq(choice('-', '!'), $.expression)),
+    parensExpr: $ => prec(7, seq('(', $.expression, ')')),
     binaryExpr: $ => choice(
       prec.left(1, seq($.expression, choice('or', '|>'), $.expression)),
       prec.left(2, seq($.expression, 'and', $.expression)),
       prec.left(3, seq($.expression, choice('==', '!=', '<', '<=', '>', '>='), $.expression)),
       prec.left(4, seq($.expression, choice('+', '-'), $.expression)),
-      prec.left(5, seq($.expression, choice('*', '/'), $.expression)),
-      prec(6, seq("(", $.expression, ")"))
+      prec.left(5, seq($.expression, choice('*', '/'), $.expression))
     ),
     callExpr: $ => seq($.identifier, '(', $.argList, ')'),
     intExpr: $ => seq(/\d+/),
