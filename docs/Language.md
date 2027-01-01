@@ -8,9 +8,6 @@ See grammar.js for a tree-sitter-compatible representation of the grammar.
 
 The syntax is somewhere between C and python with a few extras.
 
-Assignment is a statement, not expression. This makes it much easier to code, with minimal drawbacks.
-It does mean that chained assignment (e.g. a = b = c) is not possible, but I could not think of a situation where this would be an issue.
-
 No trailing commas anywhere.
 
 ```Language
@@ -49,6 +46,16 @@ x = (5 * 20) |> my_addition_func(integer = *pipe, another_int = 9);
 
 "*pipe" can be used to specify which argument is substituted for by the result on the left of the pipe operator.  
 "*" can be used in function calls, arguments, and potentially other places like an escape sequence to allow usage of keywords.
+
+### Assignment
+
+Assignment is a statement, not expression. This makes it much easier to code, with minimal drawbacks.
+It does mean that chained assignment (e.g. a = b = c) is not possible, but I could not think of a situation where this would be an issue.
+
+### Number (int and float) expressions
+
+Integers must be written with no trailing '.', e.g. '5' or '123'.  
+Floats must be written with digits before the '.' and after, e.g. '3.14' or '2.7'.  
 
 ## Lexical structure
 
